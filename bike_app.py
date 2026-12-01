@@ -7,9 +7,10 @@
 모르는 값은 skip(또는 그냥 Enter) 하면 된다.
 시간은 3:10 처럼 분 단위로 넣는다.
 
-기능은 두 가지다.
+기능은 세 가지다.
 1. 지금 조건에서 한 시간 대여 수
 2. 같은 날씨로 24시간을 돌려 보고 한산한 시간 추천
+3. 비 또는 기온 변화가 수요를 얼마나 바꾸는지
 """
 
 from datetime import datetime
@@ -332,6 +333,39 @@ def feature_two(bundle):
     )
 
 
+def feature_three(bundle):
+    print("\n[기능 3] 같은 시간에 날씨만 바꿨을 때 수요가 얼마나 달라지는지 봅니다.")
+    weather = ask_weather(bundle, include_time=True)
+    show_filled(weather)
+    base = predict_at(bundle, weather)
+
+    rainy = dict(weather)
+    rainy["rainfall"] = max(3.0, float(weather["rainfall"]))
+    rainy["snowfall"] = 0.0
+    rain_count = predict_at(bundle, rainy)
+
+    colder = dict(weather)
+    colder["temp"] = weather["temp"] - 5
+    cold_count = predict_at(bundle, colder)
+
+    def gap(new):
+        diff = new - base
+        if base == 0:
+            return f"{new}대"
+        pct = diff / base * 100
+        sign = "+" if diff > 0 else ""
+        return f"{new}대 ({sign}{diff}대, {sign}{pct:.0f}%)"
+
+    stamp = fmt_time(weather["hour"], weather["minute"])
+    print(f"\n{stamp} 지금 조건     {base}대")
+    print(f"{stamp} 비가 오면     {gap(rain_count)}")
+    print(f"{stamp} 기온 5℃↓     {gap(cold_count)}")
+    if rain_count < base:
+        print("비 소식만으로도 이용이 줄어드는 패턴입니다. 우천 예보가 있으면 따릉이 대신 다른 이동을 생각하는 편이 맞습니다.")
+    else:
+        print("이 조건에서는 비의 영향이 크지 않게 나왔습니다. 이미 밤이거나 겨울이면 비가 추가로 깎을 수요가 적을 수 있습니다.")
+
+
 def main():
     bundle = load_bundle()
     print("서울 공공자전거 수요 예측")
@@ -343,17 +377,20 @@ def main():
     while True:
         print("\n1) 이 시간 예상 대여 대수")
         print("2) 오늘 덜 붐비는 시간")
+        print("3) 비·기온이 바뀌면 얼마나 달라지나")
         print("0) 종료")
         choice = input("선택: ").strip()
         if choice == "1":
             feature_one(bundle)
         elif choice == "2":
             feature_two(bundle)
+        elif choice == "3":
+            feature_three(bundle)
         elif choice == "0":
             print("종료합니다.")
             return
         else:
-            print("0, 1, 2 중에서 골라 주세요.")
+            print("0, 1, 2, 3 중에서 골라 주세요.")
 
 
 if __name__ == "__main__":
