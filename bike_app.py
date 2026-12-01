@@ -7,8 +7,9 @@
 모르는 값은 skip(또는 그냥 Enter) 하면 된다.
 시간은 3:10 처럼 분 단위로 넣는다.
 
-기능은 한 가지다.
+기능은 두 가지다.
 1. 지금 조건에서 한 시간 대여 수
+2. 같은 날씨로 24시간을 돌려 보고 한산한 시간 추천
 """
 
 from datetime import datetime
@@ -304,6 +305,33 @@ def feature_one(bundle):
     print("(서울 전체 기준이며, 우리 동네 대여소 한 곳의 숫자는 아닙니다.)")
 
 
+def feature_two(bundle):
+    print("\n[기능 2] 날씨는 그대로 두고, 30분 간격으로 한산한 시간을 찾습니다.")
+    weather = ask_weather(bundle, include_time=False)
+    show_filled(weather, time_label="하루 전체")
+    pairs = []
+    for hour in range(24):
+        for minute in (0, 30):
+            pairs.append((hour, minute, predict_at(bundle, weather, hour, minute)))
+
+    print("\n시간   예상 대수")
+    for hour, minute, count in pairs:
+        print(f"{fmt_time(hour, minute)}  {count:5d}대")
+
+    quiet = sorted(pairs, key=lambda item: item[2])[:3]
+    busy = sorted(pairs, key=lambda item: item[2], reverse=True)[:3]
+    quiet_txt = ", ".join(f"{fmt_time(h, m)}({c}대)" for h, m, c in quiet)
+    busy_txt = ", ".join(f"{fmt_time(h, m)}({c}대)" for h, m, c in busy)
+    print(f"\n덜 붐비는 시간: {quiet_txt}")
+    print(f"가장 붐비는 시간: {busy_txt}")
+    best = quiet[0]
+    worst = busy[0]
+    print(
+        f"빌리기만 하면 되면 {fmt_time(best[0], best[1])} 전후가 낫고, "
+        f"사람이 많은 시간을 피하려면 {fmt_time(worst[0], worst[1])}은 피하는 편이 좋습니다."
+    )
+
+
 def main():
     bundle = load_bundle()
     print("서울 공공자전거 수요 예측")
@@ -314,15 +342,18 @@ def main():
     print("시간은 3:10 처럼 분 단위로 입력하세요. 모르는 값은 Enter(skip) 하면 됩니다.")
     while True:
         print("\n1) 이 시간 예상 대여 대수")
+        print("2) 오늘 덜 붐비는 시간")
         print("0) 종료")
         choice = input("선택: ").strip()
         if choice == "1":
             feature_one(bundle)
+        elif choice == "2":
+            feature_two(bundle)
         elif choice == "0":
             print("종료합니다.")
             return
         else:
-            print("0, 1 중에서 골라 주세요.")
+            print("0, 1, 2 중에서 골라 주세요.")
 
 
 if __name__ == "__main__":
