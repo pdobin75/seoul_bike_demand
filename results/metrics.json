@@ -1,0 +1,124 @@
+{
+  "n_raw": 8760,
+  "n_closed_removed": 295,
+  "n_used": 8465,
+  "n_train": 6772,
+  "n_test": 1693,
+  "date_min": "2017-12-01",
+  "date_max": "2018-11-30",
+  "count_mean": 729.2,
+  "count_std": 642.4,
+  "temp_dew_corr_raw": 0.913,
+  "corr_with_count": {
+    "hour": 0.425,
+    "temp": 0.563,
+    "humidity": -0.202,
+    "wind": 0.125,
+    "visibility": 0.212,
+    "solar": 0.274,
+    "rainfall": -0.129,
+    "snowfall": -0.152,
+    "is_weekend": -0.046
+  },
+  "season_mean": {
+    "Autumn": 924.1,
+    "Spring": 746.3,
+    "Summer": 1034.1,
+    "Winter": 225.5
+  },
+  "holiday_mean": {
+    "Holiday": 529.2,
+    "No Holiday": 739.3
+  },
+  "hour_mean": {
+    "0": 561.5,
+    "1": 441.9,
+    "2": 312.8,
+    "3": 210.8,
+    "4": 137.5,
+    "5": 144.2,
+    "6": 298.2,
+    "7": 626.6,
+    "8": 1050.2,
+    "9": 667.9,
+    "10": 545.8,
+    "11": 621.3,
+    "12": 723.2,
+    "13": 758.2,
+    "14": 784.6,
+    "15": 857.4,
+    "16": 962.3,
+    "17": 1177.2,
+    "18": 1554.0,
+    "19": 1235.8,
+    "20": 1105.3,
+    "21": 1066.5,
+    "22": 954.2,
+    "23": 693.9
+  },
+  "models": [
+    {
+      "model": "선형 회귀",
+      "cv_r2": 0.54,
+      "train_r2": 0.5417,
+      "test_r2": 0.5577,
+      "test_mae": 321.62,
+      "test_rmse": 416.72
+    },
+    {
+      "model": "회귀 트리(깊이 8)",
+      "cv_r2": 0.8371,
+      "train_r2": 0.8714,
+      "test_r2": 0.8071,
+      "test_mae": 163.93,
+      "test_rmse": 275.18
+    },
+    {
+      "model": "그레이디언트 부스팅",
+      "cv_r2": 0.8698,
+      "train_r2": 0.8834,
+      "test_r2": 0.8612,
+      "test_mae": 154.61,
+      "test_rmse": 233.47
+    },
+    {
+      "model": "랜덤 포레스트",
+      "cv_r2": 0.9158,
+      "train_r2": 0.9741,
+      "test_r2": 0.9137,
+      "test_mae": 107.23,
+      "test_rmse": 184.05
+    }
+  ],
+  "tuned": {
+    "model": "랜덤 포레스트(튜닝)",
+    "cv_r2": 0.9183,
+    "train_r2": 0.9761,
+    "test_r2": 0.9133,
+    "test_mae": 106.42,
+    "test_rmse": 184.54,
+    "params": {
+      "model__n_estimators": 120,
+      "model__min_samples_leaf": 2,
+      "model__max_features": 0.9,
+      "model__max_depth": 14
+    }
+  },
+  "selected": "랜덤 포레스트(튜닝)",
+  "selected_test_r2": 0.9133,
+  "selected_test_mae": 106.42,
+  "selected_test_rmse": 184.54,
+  "importance": {
+    "hour": 0.3189,
+    "temp": 0.3337,
+    "humidity": 0.1027,
+    "wind": 0.0103,
+    "visibility": 0.0119,
+    "solar": 0.0846,
+    "rainfall": 0.036,
+    "snowfall": 0.0008,
+    "is_weekend": 0.0362,
+    "season": 0.0598,
+    "holiday": 0.0052
+  }
+}
